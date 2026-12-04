@@ -1,6 +1,20 @@
 const retryByForm = new WeakMap();
 const paise = new Intl.NumberFormat('en-IN');
 
+for (const amount of document.querySelectorAll('input[name="amountPaise"]')) {
+  function validateAmount() {
+    let message = '';
+    if (!/^[1-9][0-9]*$/.test(amount.value)) {
+      message = 'Enter a whole number of paise greater than 0.';
+    } else if (!Number.isSafeInteger(Number(amount.value))) {
+      message = 'Enter an amount of 9,007,199,254,740,991 paise or less.';
+    }
+    amount.setCustomValidity(message);
+  }
+  amount.addEventListener('input', validateAmount);
+  amount.addEventListener('invalid', validateAmount);
+}
+
 function integer(fields, name) {
   const raw = fields.get(name);
   const value = Number(raw);

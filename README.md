@@ -1,8 +1,22 @@
 # Wallet API
 
-With Node.js 24 or later, run `npm start`. No dependency installation is needed. The API listens on `http://127.0.0.1:3000` and creates `wallet.sqlite` in the working directory. Run `npm test` to exercise it with temporary databases. If PowerShell blocks `npm.ps1`, use `npm.cmd start` and `npm.cmd test`.
+## Run locally
 
-The [Hosted Demo](https://wallet-api-gilt.vercel.app/) is separate from the local setup.
+Use Node.js 24 or later. No dependency installation or environment variables are needed for the local commands.
+
+| Command | What it runs |
+| --- | --- |
+| `npm start` | The assignment API at `http://127.0.0.1:3000`, backed by `wallet.sqlite`. |
+| `npm run demo` | The frontend and a temporary test API at `http://127.0.0.1:4173`. No sign-in or key is needed. |
+| `npm test` | Integration tests using temporary databases. |
+
+If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`. The UI keeps demo accounts for up to 30 minutes and resets them when its server stops. The regular API keeps its SQLite data across restarts.
+
+The [hosted demo](https://wallet-api-gilt.vercel.app/) is also available. If you want to deploy your own copy, see the [Vercel and Render settings](demo/README.md).
+
+## API
+
+Create two accounts with `POST /accounts` and use the IDs the API returns. The examples below use `1` and `2`.
 
 | Request | Body | Success |
 | --- | --- | --- |
@@ -13,7 +27,7 @@ The [Hosted Demo](https://wallet-api-gilt.vercel.app/) is separate from the loca
 
 Account responses contain `id` and `balancePaise`. Send amounts as positive, safe JSON integers in plain decimal notation. Invalid input returns `400`, missing accounts return `404`, and insufficient funds return `409`. Errors have an `error` object with a `code` and a `message`.
 
-`PORT` and `WALLET_DB_PATH` override the defaults.
+`PORT` and `WALLET_DB_PATH` override the API defaults. Use `DEMO_PORT` to change the local UI port.
 
 ## Project structure
 

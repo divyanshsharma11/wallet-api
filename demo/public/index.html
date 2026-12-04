@@ -32,7 +32,10 @@
       <form data-action="deposit">
         <h2>Deposit</h2>
         <label>Account ID<input name="id" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
-        <label>Amount in paise<input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <label>Amount in paise
+          <input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" aria-describedby="deposit-amount-hint" required>
+          <span class="field-hint" id="deposit-amount-hint">Enter a whole number greater than 0.</span>
+        </label>
         <button>Deposit</button>
         <p class="result" role="status"></p>
       </form>
@@ -41,7 +44,10 @@
         <h2>Transfer</h2>
         <label>From account ID<input name="fromAccountId" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
         <label>To account ID<input name="toAccountId" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
-        <label>Amount in paise<input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <label>Amount in paise
+          <input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" aria-describedby="transfer-amount-hint" required>
+          <span class="field-hint" id="transfer-amount-hint">Enter a whole number greater than 0.</span>
+        </label>
         <button>Transfer</button>
         <p class="result" role="status"></p>
       </form>
