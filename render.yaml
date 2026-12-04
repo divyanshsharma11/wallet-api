@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: wallet-api-demo
+    runtime: node
+    plan: free
+    buildCommand: node --check server.js
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: WALLET_HOST
+        value: 0.0.0.0
+      - key: WALLET_DEMO_KEY
+        sync: false

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet API Demo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Wallet API Demo</h1>
+      <p>Test accounts only. Amounts are in paise. The hosted demo may reset.</p>
+    </header>
+
+    <section class="access" aria-labelledby="access-title">
+      <div><h2 id="access-title">Demo access</h2><p>Enter the key provided with the demo.</p></div>
+      <div>
+        <label for="access-key">Access key</label>
+        <input id="access-key" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Wallet operations">
+      <form data-action="create">
+        <h2>Create account</h2>
+        <p>Get a new account ID with a balance of zero.</p>
+        <button>Create account</button>
+        <p class="result" role="status"></p>
+      </form>
+
+      <form data-action="balance">
+        <h2>Check balance</h2>
+        <label>Account ID<input name="id" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <button>Check balance</button>
+        <p class="result" role="status"></p>
+      </form>
+
+      <form data-action="deposit">
+        <h2>Deposit</h2>
+        <label>Account ID<input name="id" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <label>Amount in paise<input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <button>Deposit</button>
+        <p class="result" role="status"></p>
+      </form>
+
+      <form data-action="transfer">
+        <h2>Transfer</h2>
+        <label>From account ID<input name="fromAccountId" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <label>To account ID<input name="toAccountId" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <label>Amount in paise<input name="amountPaise" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+        <button>Transfer</button>
+        <p class="result" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/wallet.sqlite
+/wallet.sqlite-journal
+/wallet.sqlite-shm
+/wallet.sqlite-wal
+.env*
+.vercel/
