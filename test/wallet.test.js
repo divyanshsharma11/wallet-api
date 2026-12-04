@@ -4,6 +4,8 @@ import { mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { openDatabase } from '../helper/database.js';
+import { logger } from '../helper/logger.js';
 import { createWalletServer } from '../server.js';
 
 async function openTestApi(t) {
@@ -25,7 +27,7 @@ async function openTestApi(t) {
   await once(server, 'listening');
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
-  return async function request(method, path, body, key) {
+  async function request(method, path, body, key) {
     const options = { method };
     if (body !== undefined) {
       options.headers = { 'Content-Type': 'application/json' };
@@ -39,7 +41,9 @@ async function openTestApi(t) {
       status: response.status,
       body: response.status === 204 ? null : await response.json(),
     };
-  };
+  }
+
+  return { request, databasePath };
 }
 
 async function createAccount(request) {
@@ -57,7 +61,7 @@ async function assertBalance(request, id, balancePaise) {
 }
 
 async function fundedAccounts(t) {
-  const request = await openTestApi(t);
+  const { request, databasePath } = await openTestApi(t);
   const fromAccountId = await createAccount(request);
   const toAccountId = await createAccount(request);
   assert.deepEqual(await request('POST', `/accounts/${fromAccountId}/deposits`, { amountPaise: 500 }), {
@@ -65,7 +69,7 @@ async function fundedAccounts(t) {
     body: { id: fromAccountId, balancePaise: 500 },
   });
   assert.equal((await request('POST', `/accounts/${toAccountId}/deposits`, { amountPaise: 100 })).status, 200);
-  return { request, fromAccountId, toAccountId };
+  return { request, databasePath, fromAccountId, toAccountId };
 }
 
 test('a successful transfer debits and credits the exact amount', async (t) => {
@@ -82,6 +86,42 @@ test('an overdraft is refused and leaves both balances unchanged', async (t) => 
   assert.equal(response.status, 409);
   assert.deepEqual(response.body, {
     error: { code: 'INSUFFICIENT_FUNDS', message: 'The source account has insufficient funds.' },
+  });
+  await assertBalance(request, fromAccountId, 500);
+  await assertBalance(request, toAccountId, 100);
+});
+
+test('a failed credit rolls back the debit and leaves both balances unchanged', async (t) => {
+  const { request, databasePath, fromAccountId, toAccountId } = await fundedAccounts(t);
+  const db = openDatabase(databasePath);
+  try {
+    // This transfer would leave both accounts at 300 paise. Only abort the credit
+    // once the sender already has that balance inside the transaction.
+    db.exec(`
+      BEGIN IMMEDIATE;
+      CREATE TRIGGER fail_credit_after_debit
+      BEFORE UPDATE OF balance_paise ON accounts
+      WHEN NEW.balance_paise > OLD.balance_paise
+        AND EXISTS (
+          SELECT 1 FROM accounts AS sender
+          WHERE sender.id <> NEW.id AND sender.balance_paise = NEW.balance_paise
+        )
+      BEGIN
+        SELECT RAISE(ABORT, 'Forced credit failure');
+      END;
+      COMMIT;
+    `);
+  } finally {
+    db.close();
+  }
+
+  const logError = t.mock.method(logger, 'error', () => {});
+  const response = await request('POST', '/transfers', { fromAccountId, toAccountId, amountPaise: 200 });
+  assert.equal(logError.mock.callCount(), 1);
+  assert.equal(logError.mock.calls[0].arguments[1].error.message, 'Forced credit failure');
+  assert.deepEqual(response, {
+    status: 500,
+    body: { error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred.' } },
   });
   await assertBalance(request, fromAccountId, 500);
   await assertBalance(request, toAccountId, 100);
@@ -115,7 +155,7 @@ test('concurrent transfers cannot overdraw the sender or change the total balanc
 });
 
 test('invalid deposit requests are rejected without changing the balance', async (t) => {
-  const request = await openTestApi(t);
+  const { request } = await openTestApi(t);
   const id = await createAccount(request);
   const path = `/accounts/${id}/deposits`;
 
@@ -137,7 +177,7 @@ test('invalid deposit requests are rejected without changing the balance', async
 });
 
 test('a deposit key replays the original balance and rejects a different amount', async (t) => {
-  const request = await openTestApi(t);
+  const { request } = await openTestApi(t);
   const id = await createAccount(request);
   const path = `/accounts/${id}/deposits`;
   const key = 'deposit-1';

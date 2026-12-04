@@ -40,6 +40,8 @@ Account responses contain `id` and `balancePaise`. Send amounts as positive, saf
 
 The integration tests include competing transfers from one funded account. They check that the excess requests are refused and the total balance across both accounts stays the same.
 
+A rollback test uses a temporary SQLite database to force the recipient's balance update to fail after the sender is debited. It verifies that both balances return to their original values.
+
 ## Safe retries
 
 Send an optional `Idempotency-Key` header with a deposit or transfer. Reusing the key with the same operation, account IDs, and amount returns the original status and body. Reusing it with different valid input returns `422 REPEAT_KEY_CLASH`. Keys are shared across these routes, and successful keys persist in the database. Failed requests leave the key available.
