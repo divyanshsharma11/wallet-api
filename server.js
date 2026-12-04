@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createWallet } from './business/wallet.js';
+import { createDemoSessions } from './controllers/demo-sessions.js';
 import { createWalletController } from './controllers/wallet-controller.js';
 import { logger } from './helper/logger.js';
 import { openWalletRepository } from './services/wallet-repository.js';
@@ -17,6 +18,7 @@ export function createWalletServer(databasePath = 'wallet.sqlite', { demoKey } =
   const expected = demoKey === undefined ? undefined : digest(`Bearer ${demoKey}`);
   const repository = openWalletRepository(databasePath);
   const handleRequest = createWalletController(createWallet(repository));
+  const demoSessions = expected ? createDemoSessions() : undefined;
   const server = createServer((request, response) => {
     if (expected) {
       response.setHeader('Cache-Control', 'no-store');
@@ -32,10 +34,16 @@ export function createWalletServer(databasePath = 'wallet.sqlite', { demoKey } =
           error: { code: 'DEMO_ACCESS_REQUIRED', message: 'Enter a valid demo access key.' },
         }));
       }
+      if (request.url.startsWith('/demo-wallet/')) {
+        return demoSessions.handle(request, response);
+      }
     }
     return handleRequest(request, response);
   });
-  server.once('close', () => repository.close());
+  server.once('close', () => {
+    demoSessions?.close();
+    repository.close();
+  });
   return server;
 }
 

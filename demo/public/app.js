@@ -1,4 +1,3 @@
-const accessKey = document.querySelector('#access-key');
 const retryByForm = new WeakMap();
 const paise = new Intl.NumberFormat('en-IN');
 
@@ -49,14 +48,8 @@ for (const form of document.querySelectorAll('form[data-action]')) {
     button.disabled = true;
 
     try {
-      const key = accessKey.value.trim();
-      if (!/^[a-zA-Z0-9_-]{32,128}$/.test(key)) {
-        accessKey.focus();
-        throw new Error('Enter the demo access key.');
-      }
-
       const { method, path, body } = operation(form);
-      const headers = { Authorization: `Bearer ${key}` };
+      const headers = {};
       const encoded = JSON.stringify(body);
       if (encoded) {
         headers['Content-Type'] = 'application/json';
