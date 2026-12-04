@@ -2,6 +2,8 @@
 
 With Node.js 24 or later, run `npm start`. No dependency installation is needed. The API listens on `http://127.0.0.1:3000` and creates `wallet.sqlite` in the working directory. Run `npm test` to exercise it with temporary databases. If PowerShell blocks `npm.ps1`, use `npm.cmd start` and `npm.cmd test`.
 
+The [Hosted Demo](https://wallet-api-gilt.vercel.app/) is separate from the local setup.
+
 | Request | Body | Success |
 | --- | --- | --- |
 | `POST /accounts` | Empty | `201` with the new account |
@@ -32,4 +34,3 @@ Send an optional `Idempotency-Key` header with a deposit or transfer. Reusing th
 
 I would record deposits and transfers in an append-only audit trail in the same transaction as each balance update. That would let me reconcile a balance against the operations that produced it.
 
-The [optional hosted demo](demo/README.md) is separate from the local setup.
